@@ -8,6 +8,9 @@ if [ "$SLOT" = "green" ]; then
 fi
 set +a
 
+NODE24_BIN=$(command ls -d "$HOME"/.nvm/versions/node/v24.*/bin 2>/dev/null | sort -V | tail -1)
+export PATH="${NODE24_BIN:+$NODE24_BIN:}/opt/homebrew/bin:$PATH"
+
 GREEN='\033[32m'
 NC='\033[0m'
 
@@ -34,7 +37,8 @@ export GIT_COMMIT PORT
 
 cd "$(dirname "$0")/astro"
 
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 
 cleanup() {
   lsof -ti tcp:$PORT | xargs kill 2>/dev/null || true
