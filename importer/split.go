@@ -59,7 +59,11 @@ var media = map[atom.Atom]bool{
 func Split(body []*html.Node) ([]string, error) {
 	var out []string
 	var run []*html.Node
-	afterEmbed := false // the last block was an embed, which a browser lays out in a line
+	// afterEmbed: the last block was an embed, which a browser lays out in a
+	// line. An inline tag holding a block is also laid out in a line, but the
+	// <br>s after it are not adjusted the same way: no post has loose content
+	// right after one, and if one did, Compare would report its blank lines.
+	afterEmbed := false
 	// add splits the children of a <p>, or with p nil a run of loose nodes
 	// that gets a <p> of its own.
 	add := func(p *html.Node, kids []*html.Node) error {
@@ -74,25 +78,13 @@ func Split(body []*html.Node) ([]string, error) {
 				// The embed's line ended at the first <br>; a second
 				// was a paragraph break, which the margin shows.
 				brs := edgeBreaks(el, true)
-				for _, br := range brs[:min(2, len(brs))] {
-					br.Parent.RemoveChild(br)
-				}
+				dropBreaks(brs[:min(2, len(brs))])
 			}
 			if p == nil && i == len(pieces)-1 && hasContent(el) {
-				// The margin of the <p> made for loose text shows one blank
-				// line; a lone <br> left at the end would show nothing.
 				brs := edgeBreaks(el, false)
-				switch len(brs) {
-				case 0, 1:
-					brs = nil
-				case 2:
-				default:
-					brs = brs[:1]
-				}
-				for _, br := range brs {
-					br.Parent.RemoveChild(br)
-				}
+				dropBreaks(brs[:marginBreaks(len(brs))])
 			}
+			trimEdges(el)
 			switch {
 			case hasContent(el):
 			case !hasBr(el):
@@ -135,9 +127,7 @@ func Split(body []*html.Node) ([]string, error) {
 			// margin of the content's <p> shows.
 			n = clone(n)
 			brs := edgeBreaks(n, true)
-			for _, br := range brs[:min(len(brs), 2-tail)] {
-				br.Parent.RemoveChild(br)
-			}
+			dropBreaks(brs[:min(len(brs), 2-tail)])
 		}
 		if n.DataAtom == atom.P {
 			if err := add(n, children(n)); err != nil {
@@ -234,20 +224,50 @@ func next(n *html.Node, forward bool) *html.Node {
 	return n.PrevSibling
 }
 
-// element is <tag attrs>kids</tag> (kids cloned), trimming whitespace at
-// both ends.
+// marginBreaks is how many of the n <br>s that end loose text go: the margin
+// of the <p> made for it shows one blank line, and a lone <br> left at the
+// end would show nothing.
+func marginBreaks(n int) int {
+	switch {
+	case n < 2:
+		return 0
+	case n == 2:
+		return 2
+	}
+	return 1
+}
+
+// dropBreaks takes brs out of their tree.
+func dropBreaks(brs []*html.Node) {
+	for _, br := range brs {
+		br.Parent.RemoveChild(br)
+	}
+}
+
+// element is <tag attrs>kids</tag>, kids cloned.
 func element(tag string, attrs []html.Attribute, kids []*html.Node) *html.Node {
 	p := &html.Node{Type: html.ElementNode, Data: tag, DataAtom: atom.Lookup([]byte(tag)), Attr: slices.Clone(attrs)}
 	for _, k := range kids {
 		p.AppendChild(clone(k))
 	}
-	if f := p.FirstChild; f != nil && f.Type == html.TextNode {
-		f.Data = strings.TrimLeft(f.Data, " \t\r\n")
-	}
-	if l := p.LastChild; l != nil && l.Type == html.TextNode {
-		l.Data = strings.TrimRight(l.Data, " \t\r\n")
-	}
 	return p
+}
+
+// trimEdges takes whitespace off both ends of el's text, dropping text nodes
+// left empty.
+func trimEdges(el *html.Node) {
+	for f := el.FirstChild; f != nil && f.Type == html.TextNode; f = el.FirstChild {
+		if f.Data = strings.TrimLeft(f.Data, " \t\r\n"); f.Data != "" {
+			break
+		}
+		el.RemoveChild(f)
+	}
+	for l := el.LastChild; l != nil && l.Type == html.TextNode; l = el.LastChild {
+		if l.Data = strings.TrimRight(l.Data, " \t\r\n"); l.Data != "" {
+			break
+		}
+		el.RemoveChild(l)
+	}
 }
 
 func clone(n *html.Node) *html.Node {

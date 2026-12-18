@@ -2,6 +2,7 @@ package importer
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -50,6 +51,9 @@ func TestSplit(t *testing.T) {
 		// An inline tag holding a block after loose content (como-crear-una-revolucion).
 		"No<span><br><blockquote>Es</blockquote></span>": {"<p>No</p>", "<span><blockquote>Es</blockquote></span>"},
 		"<span>Tres<br><br></span><br><div>x</div>":      {"<p><span>Tres<br/><br/></span></p>", "<div>x</div>"},
+		// No whitespace is left where edge breaks were taken out.
+		"<iframe></iframe><br> c": {"<iframe></iframe>", "<p>c</p>"},
+		"a<br>\n<br>":             {"<p>a</p>"},
 		// Nothing in it.
 		"<p></p>\n<!-- x -->\n \n<div> </div><span></span>": nil,
 	} {
@@ -59,6 +63,29 @@ func TestSplit(t *testing.T) {
 		}
 		if !slices.Equal(got, want) {
 			t.Errorf("%q:\n got %q\nwant %q", src, got, want)
+		}
+	}
+}
+
+// Split's blocks split again into themselves.
+func TestSplitIdempotent(t *testing.T) {
+	for _, src := range []string{
+		"a<br>\n<br>",
+		"<iframe></iframe><br> c",
+		"<iframe></iframe>\n<br>\n<br>\n<br>\n x <br>\n<br>\n<br>\n<div>y</div>\n<br>\n",
+		"Sigur Ros.<br>\nLa voz.<br>\n<br>\n<br>\nOtro.\n<p> <br> a <br><br> b <br><br> </p>",
+		"<div>x</div><br><br>Hay<br><br>nada.<br><br><br><div>y</div><span>Tres<br><br></span><p></p>",
+	} {
+		once, err := Split(nodes(t, src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		twice, err := Split(nodes(t, strings.Join(once, "\n")))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(once, twice) {
+			t.Errorf("%q:\n once %q\ntwice %q", src, once, twice)
 		}
 	}
 }

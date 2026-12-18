@@ -8,12 +8,16 @@ import (
 
 func TestShape(t *testing.T) {
 	for src, want := range map[string]Shape{
-		"a<br>b<br><br>c":                               {Text: "a b c", Paragraphs: 2, Breaks: 1},
-		"<p>a</p><p>b<br>c</p>":                         {Text: "a b c", Paragraphs: 2, Breaks: 1},
-		"<p><br>a<br></p>":                              {Text: "a", Paragraphs: 1, Blank: 1},
-		"a<br><br><br>b":                                {Text: "a b", Paragraphs: 2, Blank: 1},
-		"<p>a<br><br>b<br><br></p>":                     {Text: "a b", Paragraphs: 2, Blank: 1},
-		"a<br><br><br><div>b</div>":                     {Text: "a b", Paragraphs: 2, Blank: 1},
+		"a<br>b<br><br>c":           {Text: "a b c", Paragraphs: 2, Breaks: 1},
+		"<p>a</p><p>b<br>c</p>":     {Text: "a b c", Paragraphs: 2, Breaks: 1},
+		"<p><br>a<br></p>":          {Text: "a", Paragraphs: 1, Blank: 1},
+		"a<br><br><br>b":            {Text: "a b", Paragraphs: 2, Blank: 1},
+		"<p>a<br><br>b<br><br></p>": {Text: "a b", Paragraphs: 2, Blank: 1},
+		"a<br><br><br><div>b</div>": {Text: "a b", Paragraphs: 2, Blank: 1},
+		// An embed is content in a line: after it, two <br>s are the paragraph break.
+		`<iframe src="/v"></iframe><br><br><br>a`: {Text: "a", Paragraphs: 2, Blank: 1, Media: []string{"/v"}},
+		// An embed's fallback is not laid out: its <br>s show no blank lines.
+		`<object data="/f">x<br><br>y</object>`:         {Text: "x y", Paragraphs: 2, Media: []string{"/f"}},
 		"<div><br></div><br>":                           {Blank: 2},
 		"<div>a<div>b</div>c</div>":                     {Text: "a b c", Paragraphs: 3},
 		"a<hr>b":                                        {Text: "a b", Paragraphs: 3},
