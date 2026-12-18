@@ -24,5 +24,7 @@
 .prose > .title > .description { font-size: 0.85em; line-height: 1.4; color: rgb(var(--gray)); }
 .prose > .title > .draft { font-size: 0.75em; color: rgb(var(--gray)); }
 .hero-image > .bl-image-field { width: 720px; max-width: calc(100% - 2em); margin: 1em auto 0; }
+/* On a phone the fixed admin bar sat on the hero image control; start the page below it. */
+@media (max-width: 720px) { body { padding-top: 3.25rem; } }
 /* 227 old posts have no title: give the empty heading something to click. */
 h1[data-bl-field]:empty::before { content: "Title"; opacity: 0.45; }
