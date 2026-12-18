@@ -108,3 +108,44 @@ func TestUnreadableUpdated(t *testing.T) {
 		t.Fatalf("an unreadable updated date was drawn:\n%s", v)
 	}
 }
+
+func TestListAndFixedPages(t *testing.T) {
+	th := loadTheme(t)
+	p := hero(th)
+	for name, wants := range map[string][]string{
+		"home":       {"<title>Grillerblog</title>", `<h1 class="post-title">Hola</h1>`, "<p>Hola.</p>", `<a href="/blog/">Older posts →</a>`},
+		"archive":    {`<a href="/blog/hero/">`, `<img src="/uploads/2020/07/a.jpg" alt="" loading="lazy" />`, `<h4 class="title">Hola</h4>`, `<p class="date"><time datetime="2020-07-16T01:45:11.000Z">Jul 15, 2020</time></p>`},
+		"term":       {"<title>musica — Grillerblog</title>", "<h1>musica</h1>", "<p>1 post</p>", `<span class="title">Hola</span>`},
+		"about":      {"<title>About Me</title>", "<h1>About Me</h1>", "Lorem ipsum dolor sit amet, consectetur adipiscing elit"},
+		"journal":    {"<title>Journal | Brook</title>", "No posts found."},
+		"styleguide": {"<title>Styleguide | Brook</title>"},
+		"404":        {"<title>404 - Page Not Found | Brook</title>"},
+	} {
+		html := render(t, th, name, &theme.Page{Path: "/", Post: p, Posts: []*store.Post{p}, Blocks: []template.HTML{"<p>Hola.</p>"},
+			Term: &store.Term{Taxonomy: "categories", Slug: "musica", Name: "musica"}})
+		for _, want := range wants {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s lacks %q:\n%s", name, want, html)
+			}
+		}
+	}
+}
+
+func TestFeed(t *testing.T) {
+	th := loadTheme(t)
+	untitled := &store.Post{Slug: "1001", URL: "/blog/1001/", PublishedAt: time.Date(2005, 11, 25, 10, 26, 0, 0, time.UTC), Fields: map[string]string{"title": ""}}
+	var b bytes.Buffer
+	if err := th.RenderFeed(&b, theme.Feed{Site: &th.Config.Site, Entries: []theme.FeedEntry{{Post: hero(th)}, {Post: untitled}}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"<channel><title>Grillerblog</title><description>Writings</description><link>https://blog.grillermo.com/</link>",
+		"<item><title>Hola</title><link>https://blog.grillermo.com/blog/hero/</link>",
+		"<pubDate>Thu, 16 Jul 2020 01:45:11 GMT</pubDate><category>musica</category></item>",
+		"<item><link>https://blog.grillermo.com/blog/1001/</link>",
+	} {
+		if !strings.Contains(b.String(), want) {
+			t.Fatalf("feed lacks %q:\n%s", want, b.String())
+		}
+	}
+}

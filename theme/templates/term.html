@@ -1,1 +1,29 @@
-{{define "main"}}<main></main>{{end}}
+{{define "title"}}{{.Term.Name}} — {{.Site.Title}}{{end}}
+{{define "description"}}Posts in category: {{.Term.Name}}{{end}}
+{{define "style"}}
+		<style>
+			body > main { width: 720px; max-width: calc(100% - 2em); margin: auto; padding: 1em; }
+			main > ul { list-style: none; padding: 0; margin: 0; }
+			main > ul > li { border-bottom: 1px solid rgb(var(--gray-light)); padding: 1em 0; }
+			main > ul > li:last-child { border-bottom: none; }
+			main > ul > li > a { display: flex; justify-content: space-between; align-items: baseline; text-decoration: none; color: inherit; gap: 1em; }
+			main > ul > li > a:hover .title { color: rgb(var(--accent)); }
+			li > a > .title { font-size: 1.1em; font-weight: 600; flex: 1; }
+			li > a > .date { color: rgb(var(--gray)); font-size: 0.85em; white-space: nowrap; }
+		</style>
+{{- end}}
+{{define "main"}}		<main>
+			<h1>{{.Term.Name}}</h1>
+			<p>{{len .Posts}} post{{if ne (len .Posts) 1}}s{{end}}</p>
+			<ul>
+				{{- range .Posts}}
+				<li>
+					<a href="{{.URL}}">
+						<span class="title">{{.Field "title"}}</span>
+						<span class="date"><time datetime="{{.PublishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.PublishedAt.Format "Jan 2, 2006"}}</time></span>
+					</a>
+				</li>
+				{{- end}}
+			</ul>
+		</main>
+{{end}}

@@ -1,1 +1,24 @@
-{{define "main"}}<main></main>{{end}}
+{{define "style"}}
+		<style>
+			body > main { width: 720px; max-width: calc(100% - 2em); margin: auto; padding: 1em; }
+			main > .post-title { margin-bottom: 0.2em; }
+			main > .date { color: rgb(var(--gray)); font-size: 0.85em; margin-bottom: 2em; }
+			.older-posts { margin-top: 3em; border-top: 1px solid rgb(var(--gray-light)); padding-top: 1em; text-align: center; }
+			.older-posts a { color: rgb(var(--black)); display: inline-block; line-height: 1; text-decoration: none; transition: 0.2s ease; }
+			.older-posts a:hover { color: rgb(var(--accent)); }
+			.older-posts a:visited { color: rgb(var(--gray)); }
+		</style>
+{{- end}}
+{{define "main"}}		<main{{postAttrs .}}>
+			{{- with .Post}}
+			<h1 class="post-title"{{editable $ "title"}}>{{.Field "title"}}</h1>
+			<div class="date"><time datetime="{{.PublishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.PublishedAt.Format "Jan 2, 2006"}}</time></div>
+			{{- end}}
+{{range .Blocks}}
+{{.}}
+{{end}}
+			<div class="older-posts">
+				<a href="/blog/">Older posts →</a>
+			</div>
+		</main>
+{{end}}

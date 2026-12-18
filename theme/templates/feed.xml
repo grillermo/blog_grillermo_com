@@ -1,1 +1,5 @@
-<rss></rss>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{{x .Site.Title}}</title><description>Writings</description><link>{{.Site.BaseURL}}/</link>
+{{- range .Entries}}
+<item>{{with .Field "title"}}<title>{{x .}}</title>{{end}}<link>{{$.Site.BaseURL}}{{.URL}}</link><guid isPermaLink="true">{{$.Site.BaseURL}}{{.URL}}</guid><pubDate>{{.PublishedAt.UTC.Format "Mon, 02 Jan 2006 15:04:05 GMT"}}</pubDate>{{range .Terms "categories"}}<category>{{x .Name}}</category>{{end}}</item>
+{{- end}}
+</channel></rss>
