@@ -1,2 +1,14 @@
 output.log
 .DS_Store
+.env
+/data/
+/blog
+go.work
+go.work.sum
+/log/
+# Uploads stay out of git, except the WordPress-era images old posts link to.
+/uploads/*
+!/uploads/2018/
+!/uploads/2020/
+!/uploads/2022/
+!/uploads/2023/
