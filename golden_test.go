@@ -88,24 +88,28 @@ func TestGolden(t *testing.T) {
 	for _, pg := range []struct {
 		path, file string
 		status     int
+		ctype      string
 	}{
-		{"/", "home.html", 200},
-		{"/blog/", "archive.html", 200},
-		{"/blog/sigur-ros/", "post-untitled.html", 200},
-		{"/blog/hero/", "post-hero.html", 200},
-		{"/category/musica/", "category.html", 200},
-		{"/about", "about.html", 200},
-		{"/journal", "journal.html", 200},
-		{"/styleguide", "styleguide.html", 200},
-		{"/nope", "404.html", 404},
-		{"/rss.xml", "rss.xml", 200},
-		{"/sitemap-index.xml", "sitemap-index.xml", 200},
-		{"/sitemap-0.xml", "sitemap-0.xml", 200},
+		{"/", "home.html", 200, "text/html"},
+		{"/blog/", "archive.html", 200, "text/html"},
+		{"/blog/sigur-ros/", "post-untitled.html", 200, "text/html"},
+		{"/blog/hero/", "post-hero.html", 200, "text/html"},
+		{"/category/musica/", "category.html", 200, "text/html"},
+		{"/about", "about.html", 200, "text/html"},
+		{"/journal", "journal.html", 200, "text/html"},
+		{"/styleguide", "styleguide.html", 200, "text/html"},
+		{"/nope", "404.html", 404, "text/html"},
+		{"/rss.xml", "rss.xml", 200, "application/rss+xml"},
+		{"/sitemap-index.xml", "sitemap-index.xml", 200, "application/xml"},
+		{"/sitemap-0.xml", "sitemap-0.xml", 200, "application/xml"},
 	} {
 		rec := get(h, pg.path)
 		if rec.Code != pg.status {
 			t.Errorf("%s: %d, want %d", pg.path, rec.Code, pg.status)
 			continue
+		}
+		if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, pg.ctype) {
+			t.Errorf("%s: Content-Type %q, want %s", pg.path, ct, pg.ctype)
 		}
 		got := rec.Body.Bytes()
 		for _, leak := range []string{"data-bl-", `class="bl-`, "/_bl/", "admin.css"} {
