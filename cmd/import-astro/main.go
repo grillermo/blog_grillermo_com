@@ -17,6 +17,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -54,7 +55,7 @@ func main() {
 	flag.StringVar(&o.content, "content", "astro/src/content/blog", "the Markdown posts")
 	flag.StringVar(&o.dist, "dist", "", "the built Astro site, with blog/<slug>/index.html (required)")
 	flag.StringVar(&o.db, "db", "data/blog.db", "the database to import into, created if missing")
-	flag.StringVar(&o.only, "only", "", "import only this slug")
+	flag.StringVar(&o.only, "only", "", "import only this slug, as the live URL serves it (no %)")
 	report := flag.String("report", "import-report.json", "where the report goes")
 	sample := flag.Int("sample", 0, "print N imported posts per body style, spread over the years, from -report; imports nothing")
 	flag.Parse()
@@ -126,6 +127,9 @@ func run(o options) (*Report, error) {
 			rep.Imported++
 		}
 		rep.Posts = append(rep.Posts, r)
+	}
+	if o.only != "" && len(rep.Posts) == 0 {
+		return nil, fmt.Errorf("no post with slug %q in %s", o.only, o.content)
 	}
 	return rep, nil
 }
@@ -211,10 +215,13 @@ func slugOf(file string) string {
 	return strings.ReplaceAll(strings.TrimSuffix(filepath.Base(file), ".md"), "%", "")
 }
 
+// pTag is an opening <p> tag, with or without attributes (not <param>, <pre>…).
+var pTag = regexp.MustCompile(`(?i)<p[\s>]`)
+
 // style is how a Markdown body breaks its lines: with <p>, with <br>, or plain text.
 func style(body string) string {
 	switch {
-	case strings.Contains(body, "<p"):
+	case pTag.MatchString(body):
 		return "p"
 	case strings.Contains(body, "<br"):
 		return "br"

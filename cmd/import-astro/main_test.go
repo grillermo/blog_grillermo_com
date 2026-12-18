@@ -81,6 +81,39 @@ func TestRunPercentSlug(t *testing.T) {
 	if rep.Imported != 1 || rep.Posts[0].Slug != "ranae299aa" {
 		t.Fatalf("%+v", rep)
 	}
+	th, err := theme.Load(site.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Open(db, th.Loc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	if _, err := st.PostBySlug("ranae299aa"); err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
+
+	// -only with a slug no post has is an error, not an empty success.
+	if _, err := run(options{content: content, dist: dist, db: db, only: "rana%e2%99%aa"}); err == nil || !strings.Contains(err.Error(), "no post with slug") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestStyle(t *testing.T) {
+	for body, want := range map[string]string{
+		"<p>uno</p>\n<p>dos</p>": "p",
+		"<p class=x>uno</p>":     "p",
+		"uno<br>\ndos":           "br",
+		"<object><param name=x></object>\nfoo<br>\nbar": "br",
+		"<object><param name=x></object>\nfoo":          "plain",
+		"plain text":                                    "plain",
+	} {
+		if got := style(body); got != want {
+			t.Errorf("style(%q) = %q, want %q", body, got, want)
+		}
+	}
 }
 
 func TestSpread(t *testing.T) {
