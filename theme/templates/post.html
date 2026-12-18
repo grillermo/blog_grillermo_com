@@ -16,7 +16,7 @@
 							<time datetime="{{.Post.PublishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.Post.PublishedAt.Format "Jan 2, 2006"}}</time>
 							{{- if .Admin}}
 							{{template "bl/date-field" (field . "updated")}}
-							{{- else}}{{with .Post.Field "updated"}}{{$u := timeOf .}}
+							{{- else}}{{if dayOf (.Post.Field "updated")}}{{$u := timeOf (.Post.Field "updated")}}
 							<div class="last-updated-on">Last updated on <time datetime="{{$u.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{$u.Format "Jan 2, 2006"}}</time></div>
 							{{- end}}{{end}}
 						</div>

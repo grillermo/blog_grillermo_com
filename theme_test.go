@@ -79,3 +79,32 @@ func TestPostPage(t *testing.T) {
 		}
 	}
 }
+
+// A post with only a title and a body, as most old posts are: an empty
+// .hero-image (as Astro drew it), no "Last updated", no categories.
+func TestSparsePost(t *testing.T) {
+	th := loadTheme(t)
+	p := &store.Post{ID: 8, Slug: "sparse", URL: "/blog/sparse/",
+		PublishedAt: time.Date(2015, 4, 6, 11, 10, 0, 0, time.UTC).In(th.Loc),
+		Fields:      map[string]string{"title": "~_~"}}
+	v := render(t, th, "post", &theme.Page{Path: "/blog/sparse/", Post: p, Blocks: []template.HTML{"<p>I can feel it</p>"}})
+	if !strings.Contains(v, `<div class="hero-image">`) {
+		t.Fatalf("sparse post lacks the empty .hero-image:\n%s", v)
+	}
+	for _, absent := range []string{"<img", `class="last-updated-on"`, `class="categories"`} {
+		if strings.Contains(v, absent) {
+			t.Fatalf("sparse post contains %q:\n%s", absent, v)
+		}
+	}
+}
+
+// An "updated" that is not a date draws no "Last updated on Jan 1, 0001".
+func TestUnreadableUpdated(t *testing.T) {
+	th := loadTheme(t)
+	p := hero(th)
+	p.Fields["updated"] = "nope"
+	v := render(t, th, "post", &theme.Page{Path: "/blog/hero/", Post: p})
+	if strings.Contains(v, "Last updated") {
+		t.Fatalf("an unreadable updated date was drawn:\n%s", v)
+	}
+}
