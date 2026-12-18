@@ -10,11 +10,15 @@ import (
 )
 
 // Shape is what must survive the import of a body.
+//
+// Limits: embeds (iframe, object, embed, video, audio) always stand alone, as
+// Split makes them, so a paragraph merged into or split from one is not
+// detected. <hr> and the fallback children of an embed count as paragraphs.
 type Shape struct {
 	Text       string   // whitespace-normalised
 	Paragraphs int      // stretches of content between block boundaries or two or more <br>
 	Breaks     int      // single <br> with content before and after in the same stretch
-	Media      []string // img, iframe, embed, video, audio src and object data, in order
+	Media      []string // img, iframe, embed, video, audio, source src and object data, in order
 }
 
 // ShapeOf walks a body.
@@ -84,7 +88,7 @@ func (w *shaper) walk(n *html.Node) {
 func mediaSource(n *html.Node) string {
 	key := "src"
 	switch n.DataAtom {
-	case atom.Img, atom.Iframe, atom.Embed, atom.Video, atom.Audio:
+	case atom.Img, atom.Iframe, atom.Embed, atom.Video, atom.Audio, atom.Source:
 	case atom.Object:
 		key = "data"
 	default:

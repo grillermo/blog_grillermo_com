@@ -8,10 +8,13 @@ import (
 
 func TestShape(t *testing.T) {
 	for src, want := range map[string]Shape{
-		"a<br>b<br><br>c":           {Text: "a b c", Paragraphs: 2, Breaks: 1},
-		"<p>a</p><p>b<br>c</p>":     {Text: "a b c", Paragraphs: 2, Breaks: 1},
-		"<p><br>a<br></p>":          {Text: "a", Paragraphs: 1},
-		"<div>a<div>b</div>c</div>": {Text: "a b c", Paragraphs: 3},
+		"a<br>b<br><br>c":                               {Text: "a b c", Paragraphs: 2, Breaks: 1},
+		"<p>a</p><p>b<br>c</p>":                         {Text: "a b c", Paragraphs: 2, Breaks: 1},
+		"<p><br>a<br></p>":                              {Text: "a", Paragraphs: 1},
+		"<div>a<div>b</div>c</div>":                     {Text: "a b c", Paragraphs: 3},
+		"a<hr>b":                                        {Text: "a b", Paragraphs: 3},
+		"<p><em>a<br><br>b</em></p>":                    {Text: "a b", Paragraphs: 2},
+		`<audio controls><source src="/s.mp3"></audio>`: {Paragraphs: 1, Media: []string{"/s.mp3"}},
 		`x<img src="/a.jpg"><iframe src="/v"></iframe><object data="/f.swf"></object>`: {Text: "x", Paragraphs: 3, Media: []string{"/a.jpg", "/v", "/f.swf"}},
 	} {
 		got := ShapeOf(nodes(t, src))
@@ -27,6 +30,7 @@ func TestSplitKeepsShape(t *testing.T) {
 		"Sigur Ros.<br>\nLa voz.<br>\n<br>\nOtro.\n<p>Más<br><br>y más</p><div>a<br><br>b</div>",
 		`<span style="color:red">Rojo</span><br><br><b>x</b><br>y<ul><li>1</li></ul> fin `,
 		`<p>&nbsp;</p><p><img src="/a.jpg"><br><br>pie</p>`,
+		`a<br><object data="/f"><embed src="/e"></object><br>b`,
 	} {
 		blocks, err := Split(nodes(t, src))
 		if err != nil {
