@@ -1,0 +1,26 @@
+{{define "title"}}Sign in — {{.Site.Title}}{{end}}
+{{define "style"}}
+		<style>
+			.signin { display: grid; gap: 1em; max-width: 24em; }
+			.signin label { display: grid; gap: 0.25em; }
+			.signin-error { color: #c62828; }
+		</style>
+{{- end}}
+{{define "main"}}		<main>
+			<h1>Sign in</h1>
+			{{- if .Admin}}
+			<p>Signed in. Click any text in a post to edit it; click outside to save.</p>
+			<form method="post" action="/authz/logout"><button type="submit">Sign out</button></form>
+			{{- else}}
+			<form class="signin" method="post" action="/authz">
+				<input type="hidden" name="next" value="{{.Next}}" />
+				{{- with .Error}}
+				<p class="signin-error" role="alert">{{.}}</p>
+				{{- end}}
+				<label>Email <input type="email" name="email" autocomplete="username" required autofocus /></label>
+				<label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
+				<button type="submit">Sign in</button>
+			</form>
+			{{- end}}
+		</main>
+{{end}}

@@ -1,0 +1,28 @@
+/* blog.grillermo's editor look: blogllermo's controls in the site's colours and
+   font, plus the admin-only bits of this theme's markup. Loaded only for the
+   signed-in admin, after blogllermo's bl-base.css. */
+:root {
+	--bl-accent: var(--accent);
+	--bl-accent-soft: rgba(35, 55, 255, 0.1);
+	--bl-on-accent: #fff;
+	--bl-bg: #fff;
+	--bl-fg: rgb(var(--gray-dark));
+	--bl-muted: rgb(var(--gray));
+	--bl-rule: rgb(var(--gray-light));
+	--bl-ok: #1a7f37;
+	--bl-error: #c62828;
+	--bl-radius: 8px;
+	--bl-font-ui: var(--font-atkinson);
+	--bl-font-text: var(--font-atkinson);
+	--bl-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.admin-bar { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 10; display: flex; align-items: center; gap: 0.5rem; }
+.prose > .title > .chips { display: flex; justify-content: center; gap: 0.5rem; margin: 0.5rem 0; }
+.prose > .title > .chips:not(:has(.bl-chip:not([hidden]))) { display: none; }
+.prose > .title .bl-date-field { margin-top: 0.4rem; }
+.prose > .title .bl-term-picker { justify-content: center; margin-top: 0.5rem; }
+.prose > .title > .description { font-size: 0.85em; line-height: 1.4; color: rgb(var(--gray)); }
+.prose > .title > .draft { font-size: 0.75em; color: rgb(var(--gray)); }
+.hero-image > .bl-image-field { width: 720px; max-width: calc(100% - 2em); margin: 1em auto 0; }
+/* 227 old posts have no title: give the empty heading something to click. */
+h1[data-bl-field]:empty::before { content: "Title"; opacity: 0.45; }

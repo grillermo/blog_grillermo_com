@@ -1,0 +1,46 @@
+{{define "title"}}{{.Post.Field "title"}}{{end}}
+{{define "description"}}{{.Post.Field "description"}}{{end}}
+{{define "style"}}{{template "post-style" .}}{{end}}
+{{define "main"}}		<main>
+			<article{{postAttrs .}}>
+				<div class="hero-image">
+					{{- if .Admin}}
+					{{template "bl/image-field" (field . "heroImage")}}
+					{{- else}}{{with .Post.Field "heroImage"}}
+					<img src="{{.}}" alt="" />
+					{{- end}}{{end}}
+				</div>
+				<div class="prose">
+					<div class="title">
+						<div class="date">
+							<time datetime="{{.Post.PublishedAt.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{.Post.PublishedAt.Format "Jan 2, 2006"}}</time>
+							{{- if .Admin}}
+							{{template "bl/date-field" (field . "updated")}}
+							{{- else}}{{with .Post.Field "updated"}}{{$u := timeOf .}}
+							<div class="last-updated-on">Last updated on <time datetime="{{$u.UTC.Format "2006-01-02T15:04:05.000Z"}}">{{$u.Format "Jan 2, 2006"}}</time></div>
+							{{- end}}{{end}}
+						</div>
+						{{- if .Admin}}
+						<div class="chips">{{template "bl/chip" (field . "description")}}</div>
+						{{- end}}
+						<h1{{editable . "title"}}{{if placeholder .}} class="bl-placeholder"{{end}}>{{.Post.Field "title"}}</h1>
+						{{- if .Admin}}
+						<p class="description"{{editable . "description"}}{{if not (.Post.Field "description")}} hidden{{end}}>{{.Post.Field "description"}}</p>
+						{{template "bl/terms" (terms . "categories")}}
+						{{template "bl/term-picker" (terms . "categories")}}
+						{{- else if .Post.Terms "categories"}}
+						{{template "bl/terms" (terms . "categories")}}
+						{{- end}}
+						{{- if .Post.Draft}}
+						<p class="draft">Draft {{template "bl/publish" .}}</p>
+						{{- end}}
+						<hr />
+					</div>
+{{range .Blocks}}
+{{.}}
+{{end}}
+{{- template "bl/composer" .}}
+				</div>
+			</article>
+		</main>
+{{end}}

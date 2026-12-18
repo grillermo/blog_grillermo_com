@@ -1,0 +1,62 @@
+{{/* The Bear Blog page of the Astro site (BaseHead.astro): every page but journal, styleguide and 404. */}}
+{{define "bear"}}<!doctype html>
+<html lang="{{.Site.Lang}}">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title="{{.Site.Title}}" href="{{.Site.BaseURL}}/rss.xml" />
+		<link rel="preload" href="/_astro/fonts/cfef9433ddf56d75.woff" as="font" type="font/woff" crossorigin />
+		<link rel="preload" href="/_astro/fonts/043f93822cb69a82.woff" as="font" type="font/woff" crossorigin />
+		<link rel="canonical" href="{{.Site.BaseURL}}{{.Path}}" />
+		<title>{{template "title" .}}</title>
+		<meta name="title" content="{{template "title" .}}" />
+		<meta name="description" content="{{template "description" .}}" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="{{.Site.BaseURL}}{{.Path}}" />
+		<meta property="og:title" content="{{template "title" .}}" />
+		<meta property="og:description" content="{{template "description" .}}" />
+		<meta property="og:image" content="{{.Site.BaseURL}}/_astro/blog-placeholder-1.Bx0Zcyzv.jpg" />
+		<meta property="twitter:card" content="summary_large_image" />
+		<meta property="twitter:url" content="{{.Site.BaseURL}}{{.Path}}" />
+		<meta property="twitter:title" content="{{template "title" .}}" />
+		<meta property="twitter:description" content="{{template "description" .}}" />
+		<meta property="twitter:image" content="{{.Site.BaseURL}}/_astro/blog-placeholder-1.Bx0Zcyzv.jpg" />
+		<link rel="stylesheet" href="{{asset "style.css"}}" />
+		{{- template "style" .}}
+		{{- template "bl/head" .}}
+	</head>
+	<body>
+		{{- if .Admin}}
+		<div class="admin-bar">{{template "bl/new-post" .}}{{template "bl/admin-menu" .}}</div>
+		{{- end}}
+{{template "main" .}}
+		{{- template "bl/scripts" .}}
+	</body>
+</html>
+{{end}}
+
+{{/* BlogPost.astro's scoped styles, for post.html and about.html. Child
+selectors stand in for Astro's data-astro-cid attributes, so classes inside
+old post bodies (a WordPress "date" or "title") are left alone, as before. */}}
+{{define "post-style"}}
+		<style>
+			body > main { width: calc(100% - 2em); max-width: 100%; margin: 0; }
+			article > .hero-image { width: 100%; }
+			article > .hero-image > img { display: block; margin: 0 auto; border-radius: 12px; box-shadow: var(--box-shadow); }
+			article > .prose { width: 720px; max-width: calc(100% - 2em); margin: auto; padding: 1em; color: rgb(var(--gray-dark)); }
+			.prose > .title { margin-bottom: 1em; padding: 1em 0; text-align: center; line-height: 1; }
+			.prose > .title > h1 { margin: 0 0 0.5em 0; }
+			.title > .date { margin-bottom: 0.5em; color: rgb(var(--gray)); }
+			.date > .last-updated-on { font-style: italic; }
+			.title > .categories { margin-top: 0.5em; display: flex; flex-wrap: wrap; gap: 0.4em; justify-content: center; }
+			.categories > .category-tag { font-size: 0.75em; padding: 0.2em 0.6em; border-radius: 4px; background: rgb(var(--accent-light)); color: rgb(var(--accent-dark)); text-decoration: none; }
+			.categories > .category-tag:hover { background: rgb(var(--accent)); color: white; }
+		</style>
+{{- end}}
+
+{{/* A post's categories as the Astro post page drew them. For the admin it
+carries data-bl-terms, which blogllermo.js swaps for the terms API's answer. */}}
+{{define "bl/terms"}}<div class="categories"{{if .Page.Admin}} data-bl-terms="{{.Taxonomy}}"{{end}}>{{range .Terms}}<a href="{{termURL .}}" class="category-tag">{{.Name}}</a>{{end}}</div>{{end}}
