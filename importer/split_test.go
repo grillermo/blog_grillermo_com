@@ -18,7 +18,10 @@ func TestSplit(t *testing.T) {
 		"<b>Hola</b> mundo<ul><li>x</li></ul>tail":                {"<p><b>Hola</b> mundo</p>", "<ul><li>x</li></ul>", "<p>tail</p>"},
 		`<iframe src="https://www.youtube.com/embed/x"></iframe>`: {`<iframe src="https://www.youtube.com/embed/x"></iframe>`},
 		`<img src="/uploads/a.jpg">`:                              {`<p><img src="/uploads/a.jpg"/></p>`},
-		"<hr>":                                                    {"<hr/>"},
+		"x<span><div>a</div></span>y":                             {"<p>x</p>", "<span><div>a</div></span>", "<p>y</p>"},
+		// Double breaks below the top level are not cut.
+		"<p><em>a<br><br>b</em></p>": {"<p><em>a<br/><br/>b</em></p>"},
+		"<hr>":                       {"<hr/>"},
 		// Nothing in it.
 		"<p><br><br></p>\n<!-- x -->\n \n<div> </div><span></span>": nil,
 	} {

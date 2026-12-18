@@ -19,6 +19,29 @@ var inline = map[atom.Atom]bool{
 	atom.Tt: true, atom.U: true, atom.Var: true, atom.Wbr: true,
 }
 
+// closesP are the elements whose start tag closes an open <p>: inside a <p>
+// a browser would end the paragraph there and re-parse it into pieces.
+var closesP = map[atom.Atom]bool{
+	atom.Address: true, atom.Article: true, atom.Aside: true, atom.Blockquote: true,
+	atom.Center: true, atom.Details: true, atom.Div: true, atom.Dl: true, atom.Fieldset: true,
+	atom.Figure: true, atom.Footer: true, atom.Form: true, atom.H1: true, atom.H2: true,
+	atom.H3: true, atom.H4: true, atom.H5: true, atom.H6: true, atom.Header: true, atom.Hr: true,
+	atom.Main: true, atom.Menu: true, atom.Nav: true, atom.Ol: true, atom.P: true, atom.Pre: true,
+	atom.Section: true, atom.Table: true, atom.Ul: true,
+}
+
+// holdsBlock: some element inside n, at any depth, would close an open <p>.
+// An inline tag holding one cannot go into a paragraph, so it is a block of
+// its own, unchanged.
+func holdsBlock(n *html.Node) bool {
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if c.Type == html.ElementNode && (closesP[c.DataAtom] || holdsBlock(c)) {
+			return true
+		}
+	}
+	return false
+}
+
 // media are elements that are content without any text.
 var media = map[atom.Atom]bool{
 	atom.Img: true, atom.Iframe: true, atom.Embed: true, atom.Object: true,
@@ -45,7 +68,7 @@ func Split(body []*html.Node) ([]string, error) {
 	}
 	for _, n := range body {
 		switch {
-		case n.Type == html.TextNode || n.Type == html.ElementNode && inline[n.DataAtom]:
+		case n.Type == html.TextNode || n.Type == html.ElementNode && inline[n.DataAtom] && !holdsBlock(n):
 			run = append(run, n)
 			continue
 		case n.Type != html.ElementNode: // comments
@@ -106,7 +129,11 @@ func cutAtBreaks(nodes []*html.Node) [][]*html.Node {
 }
 
 // paragraph renders <p attrs>kids</p>, trimming whitespace at both ends.
+// kids must not be empty (Split only passes pieces with content).
 func paragraph(attrs []html.Attribute, kids []*html.Node) (string, error) {
+	if len(kids) == 0 {
+		return "", nil
+	}
 	p := &html.Node{Type: html.ElementNode, Data: "p", DataAtom: atom.P, Attr: slices.Clone(attrs)}
 	for _, k := range kids {
 		p.AppendChild(clone(k))
