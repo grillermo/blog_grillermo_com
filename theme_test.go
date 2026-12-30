@@ -116,7 +116,6 @@ func TestListAndFixedPages(t *testing.T) {
 		"home":       {"<title>Grillerblog</title>", `<h1 class="post-title">Hola</h1>`, "<p>Hola.</p>", `<a href="/blog/">Older posts →</a>`},
 		"archive":    {`<a href="/blog/hero/">`, `<img src="/uploads/2020/07/a.jpg" alt="" loading="lazy" />`, `<h4 class="title">Hola</h4>`, `<p class="date"><time datetime="2020-07-16T01:45:11.000Z">Jul 15, 2020</time></p>`},
 		"term":       {"<title>musica — Grillerblog</title>", "<h1>musica</h1>", "<p>1 post</p>", `<span class="title">Hola</span>`},
-		"about":      {"<title>About Me</title>", "<h1>About Me</h1>", "Lorem ipsum dolor sit amet, consectetur adipiscing elit"},
 		"journal":    {"<title>Journal | Brook</title>", "No posts found."},
 		"styleguide": {"<title>Styleguide | Brook</title>"},
 		"404":        {"<title>404 - Page Not Found | Brook</title>"},

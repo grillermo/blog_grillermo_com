@@ -24,12 +24,10 @@ routes:
     /: { template: home, limit: 1, body: true }
     /blog/: { template: archive }
     # Fixed pages: limit 1 keeps them from loading every post.
-    /about: { template: about, limit: 1 }
     /journal: { template: journal, limit: 1 }
     /styleguide: { template: styleguide, limit: 1 }
   redirects:
     - { from: /blog, to: /blog/ }
-    - { from: /about/, to: /about }
     - { from: /journal/, to: /journal }
     - { from: /styleguide/, to: /styleguide }
     - { from: "/blog/{slug}", to: "/blog/{slug}/" }
