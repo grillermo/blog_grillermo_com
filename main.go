@@ -3,7 +3,7 @@
 //
 //	blog serve [-dev]    run the site (the default)
 //
-// The posts came from the Astro site through cmd/import-astro.
+// The posts live in data/blog.db, which is not in git.
 package main
 
 import (

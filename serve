@@ -19,7 +19,7 @@ PORT=4331
 echo "==> go build"
 go build -o blog .
 if [ ! -f "${DB_PATH:-data/blog.db}" ]; then
-	echo "ERROR: no database at ${DB_PATH:-data/blog.db}. Import the posts first: go run ./cmd/import-astro (data/ is not in git)." >&2
+	echo "ERROR: no database at ${DB_PATH:-data/blog.db}. Restore it from a backup (data/ is not in git)." >&2
 	exit 1
 fi
 
