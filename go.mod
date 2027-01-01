@@ -1,6 +1,6 @@
 module bloggrillermo
 
-go 1.27.0
+go 1.27.5
 
 require github.com/grillermo/blogllermo v0.3.0
 
